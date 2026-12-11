@@ -1,0 +1,49 @@
+// どうぶつどっち？どっち？ラン のランキングのサーバー（Cloudflare Workers ＋ D1）の設定。内部の名前は kanji-run-ranking のまま。
+// - 上（env の外）：手元の模擬サーバー（npm run server:dev）用。database_id は手元用の仮の値（ゼロ）
+// - env.production：本番用（npm run server:db:remote / server:deploy、--env production）。手順は server/README.md「本番に出す手順」
+//   公開（deploy）・D1 の作成・secret の登録はユーザーが行う
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "kanji-run-ranking",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "vars": {
+    // 手元では空（localhost・127.0.0.1 は常に受け付ける）
+    "ALLOWED_ORIGINS": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kanji-run-ranking",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      // 表の定義（npm run server:db:local で手元に当てる）
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "production": {
+      // env の中に name を書かないと「kanji-run-ranking-production」になる。ゲームの .env.production の
+      // VITE_RANKING_API（https://kanji-run-ranking.<サブドメイン>.workers.dev）と合わせるため、同じ名前にする
+      "name": "kanji-run-ranking",
+      "workers_dev": true,
+      // vars・d1_databases は env に引き継がれないので、ここにも書く
+      "vars": {
+        // ゲームの公開先（GitHub Pages）。複数あればカンマ区切り
+        "ALLOWED_ORIGINS": "https://naiyueganxia-sudo.github.io"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kanji-run-ranking",
+          // ★ npx wrangler d1 create kanji-run-ranking で表示された database_id をここに入れる（手順 2）
+          "database_id": "cd525d91-9ff4-491d-a882-d649b3826725",
+          "migrations_dir": "migrations"
+        }
+      ],
+      // 保存期間（Q-48：上位以外は90日で消す）の掃除。1日1回、UTC 18:30（日本時間 3:30）。無料プランの cron はアカウントで5個まで
+      "triggers": { "crons": ["30 18 * * *"] },
+      "observability": { "enabled": true }
+    }
+  }
+}

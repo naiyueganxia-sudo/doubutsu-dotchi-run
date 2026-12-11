@@ -1,0 +1,13 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "game", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5180", "--strictPort"], "port": 5180 },
+    { "name": "game-ui", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5181", "--strictPort"], "port": 5181 },
+    { "name": "ranking-server", "runtimeExecutable": "npm", "runtimeArgs": ["run", "server:dev"], "port": 8789 },
+    { "name": "online-server", "runtimeExecutable": "npm", "runtimeArgs": ["run", "online:dev"], "port": 8795 },
+    { "name": "online-vite", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5183", "--strictPort"], "port": 5183 },
+    { "name": "online-check-server", "runtimeExecutable": "npx", "runtimeArgs": ["wrangler", "dev", "--config", "server-online/wrangler.jsonc", "--port", "8797", "--ip", "127.0.0.1", "--inspector-port", "9236", "--persist-to", "server-online/.wrangler-check"], "port": 8797 },
+    { "name": "online-check-server-noranking", "runtimeExecutable": "npx", "runtimeArgs": ["wrangler", "dev", "--config", "server-online/wrangler.jsonc", "--port", "8794", "--ip", "127.0.0.1", "--inspector-port", "9237", "--persist-to", "server-online/.wrangler-check2", "--var", "RANKING_API:http://127.0.0.1:8799"], "port": 8794 },
+    { "name": "online-check-vite", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5184", "--strictPort"], "port": 5184 }
+  ]
+}

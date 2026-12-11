@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>プライベートルーム・ランクマッチの試作（確認用）</title>
+    <style>
+      [hidden] { display: none !important; }
+      body { font-family: system-ui, sans-serif; margin: 16px; background: #1d2330; color: #eef; }
+      button, input, select { font-size: 16px; padding: 4px 10px; margin: 2px; }
+      .box { border: 1px solid #556; border-radius: 8px; padding: 10px; margin: 8px 0; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .q { font-size: 32px; text-align: center; margin: 6px 0; }
+      .label { text-align: center; color: #aab; }
+      .choices { display: flex; gap: 12px; justify-content: center; }
+      .choice { font-size: 26px; min-width: 120px; text-align: center; padding: 10px; border: 2px solid #667; border-radius: 8px; }
+      .choice.on { border-color: #ffd34d; background: #3a3420; }
+      table { border-collapse: collapse; }
+      td, th { padding: 2px 8px; border-bottom: 1px solid #334; text-align: left; }
+      .me { color: #ffd34d; }
+      #log { height: 120px; overflow: auto; font-size: 13px; color: #bbc; }
+      .big { font-size: 40px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <h2>プライベートルーム・ランクマッチの試作（確認用・画面担当の組み込みまでの仮の画面）</h2>
+    <div class="box row">
+      サーバー <input id="base" size="26" />
+      動物 <select id="animal"></select>
+      <button id="create">部屋を作る</button>
+      合言葉 <input id="code" size="6" inputmode="numeric" />
+      <button id="join">入る</button>
+      <button id="watch">観戦席で入る</button>
+      <button id="ranked">ランクマッチ</button>
+      <button id="leave">出る</button>
+      <span id="status"></span>
+      <div id="ts"></div>
+    </div>
+    <div class="box" id="lobby" hidden>
+      <div class="row">合言葉 <b id="roomCode" style="font-size: 28px"></b> <span id="roomState"></span></div>
+      <table id="members"></table>
+      <div class="row" id="hostOps">
+        <button id="bot">bot を足す</button>
+        <button id="ghost">ゴーストを足す</button>
+        <select id="botLevel"><option value="">おまかせ</option><option value="weak">よわい</option><option value="normal">ふつう</option><option value="strong">つよい</option></select>
+        <button id="start">スタート</button>
+        <button id="again">もう一度（待合室へ）</button>
+        <button id="lock">締め切る</button>
+        <button id="watchLate">観戦の途中参加を許す</button>
+      </div>
+      <div class="row" id="rankedOps" hidden>
+        <span id="fill"></span>
+        <button id="cancel">キャンセル</button>
+        <button id="requeue">もう一度（並び直す）</button>
+      </div>
+    </div>
+    <div class="box" id="play" hidden>
+      <div class="big" id="count"></div>
+      <div class="label" id="qlabel"></div>
+      <div class="q" id="question"></div>
+      <div class="choices"><div class="choice" id="c0"></div><div class="choice" id="c1"></div></div>
+      <div class="row" style="justify-content: center">
+        <button id="left" style="font-size: 24px">← 左</button><button id="right" style="font-size: 24px">右 →</button>
+      </div>
+      <div id="mine"></div>
+      <table id="rivals"></table>
+      <div id="result"></div>
+    </div>
+    <div class="box"><div id="log"></div></div>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

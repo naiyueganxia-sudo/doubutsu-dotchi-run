@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>プライベートルームの試作（1画面に2人）</title>
+    <style>
+      body { margin: 0; display: flex; height: 100vh; background: #111; }
+      iframe { flex: 1; border: 0; border-right: 2px solid #444; }
+    </style>
+  </head>
+  <body>
+    <!-- 確認用：同じ画面に2人ぶん（背景のタブは描画が止まるため、2人を同時に動かして確かめるとき用） -->
+    <iframe id="p1" src="./demo.html?p=1"></iframe>
+    <iframe id="p2" src="./demo.html?p=2"></iframe>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+// 漢字ラン（仮）プライベートルーム・ランクマッチのサーバー（Cloudflare Workers ＋ Durable Objects ＋ WebSocket）の設定。
+// 上の段（いちばん外）は手元の模擬サーバー（npm run online:dev）用。本番は下の env.production（npm run online:deploy＝wrangler deploy --env production）。
+// 本番の手順（secret の登録・deploy・Turnstile）は docs/online-design.md 20章。
+// env の vars・durable_objects・migrations は上の段から引き継がれない（だから本番に手元の仮の秘密の値・ALLOW_DEV_PREFS は入らない）。
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "kanji-run-online",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "vars": {
+    // 公開URLが決まったらここに書く（カンマ区切り）。localhost・127.0.0.1 は常に受け付ける
+    "ALLOWED_ORIGINS": "",
+    // ゴーストの記録を取るランキングのサーバー（手元は npm run server:dev の 8789）。空ならゴーストなし（普通の CPU で埋める）
+    "RANKING_API": "http://127.0.0.1:8789",
+    // '1' なら開発者画面の値（見え方・待ち時間）を使う。手元の試遊だけ。公開するときは空にする（ずるい見え方を選べてしまうため）
+    "ALLOW_DEV_PREFS": "1"
+    // SIGN_SECRET・TURNSTILE_SECRET（手元の仮の値・テスト用のキー）は server-online/.dev.vars（wrangler dev だけが読む。deploy には載らない）
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "RANKED", "class_name": "Ranked" },
+      { "name": "GUARD", "class_name": "Guard" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Ranked"] },
+    { "tag": "v3", "new_sqlite_classes": ["Guard"] }
+  ],
+  "env": {
+    // 本番（GitHub Pages のゲームから使う）。SIGN_SECRET・TURNSTILE_SECRET はここに書かず、
+    // npx wrangler secret put SIGN_SECRET --env production --config server-online/wrangler.jsonc のように入れる
+    "production": {
+      // 名前を上と同じにする（書かないと kanji-run-online-production になる）→ https://kanji-run-online.<アカウント>.workers.dev
+      "name": "kanji-run-online",
+      "workers_dev": true,
+      "preview_urls": false,
+      // 同じアカウントの workers.dev のランキング（ゴーストの記録）を fetch で呼ぶため（同じゾーンの Worker への fetch は、これがないと 1042 で断られる）
+      "compatibility_flags": ["global_fetch_strictly_public"],
+      // ログ（照合のずれ・botcheck・ランクマッチが開けない理由）をダッシュボードで見る
+      "observability": { "enabled": true },
+      "vars": {
+        // ゲームの公開先（GitHub Pages）。localhost・127.0.0.1 は常に受け付ける
+        "ALLOWED_ORIGINS": "https://naiyueganxia-sudo.github.io",
+        // 本番のランキングのサーバー（ゴーストの記録の取り先）。止まっていても CPU で埋めて動く
+        "RANKING_API": "https://kanji-run-ranking.haniwa-dogu-sort.workers.dev",
+        // 本番は必ず空（開発者画面の値＝見え方・待ち時間・回数制限を、遊ぶ人が変えられてしまうため。O-21）
+        "ALLOW_DEV_PREFS": "",
+        // 本物の SIGN_SECRET・TURNSTILE_SECRET が secret で入るまで、ランクマッチを開かない（テスト用の値のまま・入れ忘れを防ぐ）
+        "REQUIRE_SECRETS": "1"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "ROOMS", "class_name": "Room" },
+          { "name": "RANKED", "class_name": "Ranked" },
+          { "name": "GUARD", "class_name": "Guard" }
+        ]
+      },
+      "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["Room"] },
+        { "tag": "v2", "new_sqlite_classes": ["Ranked"] },
+        { "tag": "v3", "new_sqlite_classes": ["Guard"] }
+      ]
+    }
+  }
+}

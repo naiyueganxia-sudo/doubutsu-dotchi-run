@@ -1,0 +1,29 @@
+{
+  "name": "kanji-run",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "node sim/sim.ts",
+    "server:dev": "wrangler dev --config server/wrangler.jsonc --port 8789 --ip 127.0.0.1",
+    "server:db:local": "wrangler d1 migrations apply kanji-run-ranking --local --config server/wrangler.jsonc",
+    "server:db:remote": "wrangler d1 migrations apply kanji-run-ranking --remote --env production --config server/wrangler.jsonc",
+    "server:deploy:check": "wrangler deploy --dry-run --env production --config server/wrangler.jsonc --outdir server/.wrangler/dry-run",
+    "server:deploy": "wrangler deploy --env production --config server/wrangler.jsonc",
+    "online:dev": "wrangler dev --config server-online/wrangler.jsonc --port 8795 --ip 127.0.0.1",
+    "online:deploy:check": "wrangler deploy --dry-run --env production --config server-online/wrangler.jsonc",
+    "online:deploy": "wrangler deploy --env production --config server-online/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "7.0.2",
+    "vite": "8.3.6",
+    "vitest": "4.1.12",
+    "wrangler": "^4.153.0"
+  }
+}

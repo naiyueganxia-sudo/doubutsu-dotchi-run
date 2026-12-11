@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#7b6cff" />
+    <title>どうぶつどっち？どっち？ラン</title>
+  </head>
+  <body>
+    <canvas id="game" aria-hidden="true"></canvas>
+    <!-- レーン入力を受ける下地（HUD・ボタン・各画面はこの上に別要素として重なる） -->
+    <div id="stage" aria-label="ゲーム画面（左右をタップでレーン移動）"></div>
+
+    <header id="hud" class="hud" hidden>
+      <div class="hud-row">
+        <div class="hud-score"><span class="hud-label">SCORE</span><span id="hud-score">0</span><span id="hud-gain" class="hud-gain" aria-hidden="true"></span><span id="hud-combo" class="hud-combo" hidden></span></div>
+        <div class="hud-level"><span class="hud-label">LEVEL</span><span id="hud-level">1</span><span id="hud-speed" class="hud-speed"></span></div>
+        <div class="hud-barrier" aria-label="バリア"><span class="hud-label">BARRIER</span><span id="hud-barrier"></span></div>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="一時停止">
+          <svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+        </button>
+      </div>
+      <div class="hud-gauge" aria-label="報酬ゲージ">
+        <span id="hud-reward-icon" class="hud-reward-icon">♥</span>
+        <div class="gauge-bar"><div id="hud-gauge-fill" class="gauge-fill"></div></div>
+        <span id="hud-gauge-text" class="hud-gauge-text">0/10</span>
+        <span id="hud-dev" class="dev-badge" hidden>開発者設定</span>
+      </div>
+      <!-- CPU 対戦の相手（動物・バリア・状態・順位。どちらのレーンかは出さない）。HUD の中に置いて、問題を読む場所を空けておく -->
+      <div id="hud-rivals" class="hud-rivals" hidden></div>
+      <!-- レベルアップなどの短いお知らせ（問題・選択肢を読む場所から外して HUD のすぐ下に出す） -->
+      <div id="hud-toast" class="hud-toast" aria-live="polite"></div>
+    </header>
+
+    <div id="lane-btns" class="lane-btns" hidden>
+      <button id="btn-L" class="lane-btn" type="button" aria-label="左のレーン">◀</button>
+      <button id="btn-R" class="lane-btn" type="button" aria-label="右のレーン">▶</button>
+    </div>
+
+    <!-- CPU 対戦で自分が脱落した後の観戦（見る相手の切り替え・結果へ） -->
+    <div id="spectate" class="spectate" hidden></div>
+
+    <div id="countdown" class="countdown" hidden></div>
+
+    <section id="scr-title" class="screen title-screen" hidden></section>
+    <section id="scr-pause" class="screen cover" hidden></section>
+    <section id="scr-result" class="screen" hidden></section>
+    <section id="scr-dev" class="screen dev-screen" hidden></section>
+    <section id="scr-ranking" class="screen" hidden></section>
+    <section id="scr-online" class="screen" hidden></section>
+    <section id="scr-match" class="screen" hidden></section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

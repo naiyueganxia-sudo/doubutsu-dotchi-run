@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+server/.wrangler
+.wrangler
+server-online/.wrangler
+**/.dev.vars
+.claude/handoff
+**/.wrangler*
