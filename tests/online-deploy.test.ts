@@ -60,15 +60,17 @@ describe('本番の設定（env.production）', () => {
 });
 
 describe('手元の開発（npm run online:dev）はそのまま', () => {
-  it('上の段は手元用（ALLOW_DEV_PREFS 1・手元のランキング・workers.dev なし）。仮の秘密の値は .dev.vars', () => {
+  it('上の段は手元用（ALLOW_DEV_PREFS 1・手元のランキング・workers.dev なし）。仮の秘密の値は .dev.vars（見本 .dev.vars.example は git に載る。.dev.vars は載らないので CI では読まない）', () => {
     const dev = read();
     const vars = dev.vars as Vars;
     expect(vars.ALLOW_DEV_PREFS).toBe('1');
     expect(vars.RANKING_API).toBe('http://127.0.0.1:8789');
     expect(dev.workers_dev).toBe(false);
-    const dv = readFileSync('server-online/.dev.vars', 'utf8');
-    expect(dv).toMatch(/^SIGN_SECRET=.+$/m);
+    const dv = readFileSync('server-online/.dev.vars.example', 'utf8').replace(/\r\n/g, '\n');
+    expect(dv).toMatch(/^SIGN_SECRET=local-dev-only-not-a-secret$/m);
     expect(dv).toMatch(/^TURNSTILE_SECRET=1x0{31}AA$/m);
+    // 見本は手元用の値だけ（本番で使うとランクマッチが開かない値）
+    expect(rankedBlocked({ REQUIRE_SECRETS: '1', SIGN_SECRET: dv.match(/^SIGN_SECRET=(.*)$/m)![1]!, TURNSTILE_SECRET: dv.match(/^TURNSTILE_SECRET=(.*)$/m)![1]! })).not.toBeNull();
   });
 });
 
@@ -97,7 +99,7 @@ describe('Turnstile のサイトキー', () => {
     expect(turnstileSiteKeyFrom({ VITE_TURNSTILE_SITE_KEY: '' })).toBe(TURNSTILE_TEST_SITE_KEY);
     expect(turnstileSiteKeyFrom({})).toBe(TURNSTILE_TEST_SITE_KEY);
     expect(turnstileSiteKeyFrom(undefined)).toBe(TURNSTILE_TEST_SITE_KEY);
-    // テストは VITE_TURNSTILE_SITE_KEY なしで動くので、既定はテスト用キー
-    expect(defaultOnlineConfig().turnstileSiteKey).toBe(TURNSTILE_TEST_SITE_KEY);
+    // 既定は、このテストが動いている環境の import.meta.env から決まる（CI・.env に VITE_TURNSTILE_SITE_KEY があってもなくても通る）
+    expect(defaultOnlineConfig().turnstileSiteKey).toBe(turnstileSiteKeyFrom(import.meta.env as Record<string, unknown>));
   });
 });

@@ -2,6 +2,8 @@
 
 Cloudflare Workers ＋ Durable Objects ＋ WebSocket。設計は [docs/online-design.md](../docs/online-design.md)。**本番の設定（wrangler.jsonc の env.production）と手順は docs/online-design.md 20章**（`npm run online:deploy:check`＝アップロードしない試し、`npm run online:deploy`＝本番へ。deploy・secret の登録はユーザーが行う）。
 
+初めて手元で動かすときは、`server-online/.dev.vars.example` を `server-online/.dev.vars` にコピーする（手元の仮の秘密の値。.dev.vars は git に載らない）。
+
 ```
 npm run server:dev      # http://127.0.0.1:8789 ランキングのサーバー（ランクマッチのゴーストの記録の取り先。止まっていても CPU で埋めて動く）
 npm run online:dev      # http://127.0.0.1:8795 で起動（wrangler dev。Durable Object も手元で動く）

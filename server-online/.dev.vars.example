@@ -1,0 +1,7 @@
+# 手元の開発（npm run online:dev＝wrangler dev）用の秘密の値の見本。初めて手元で動かすときは、このファイルを server-online/.dev.vars にコピーする。
+# .dev.vars は git に載せない（.gitignore）。deploy にも載らない（本番は wrangler secret put。docs/online-design.md 20章）。
+# ここには手元だけの仮の値と、Cloudflare が公開しているテスト用のキーだけを書く。本物の値は書かない。
+# 署名の秘密の値（端末の鍵・入る券）。手元だけの仮の値
+SIGN_SECRET=local-dev-only-not-a-secret
+# Turnstile の秘密のキー。Cloudflare が公開しているテスト用（いつも通る。答え XXXX.DUMMY.TOKEN.XXXX だけ受け付ける）
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
